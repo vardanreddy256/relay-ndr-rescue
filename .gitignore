@@ -1,0 +1,35 @@
+.env
+.venv/
+*.db*
+__pycache__/
+data/
+*.jsonl
+*.zip
+*.log
+
+# Environment and secrets
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Development
+.vscode/
+.idea/
+*.pyc
+.pytest_cache/
+
+# Database
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+
+# Backups
+*.bak
+backup/
+backups/
+
+# Operating system
+.DS_Store

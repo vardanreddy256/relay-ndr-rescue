@@ -1,0 +1,4 @@
+{
+  "Wakefit": {"tone":"warm","languages":["en","hi","hinglish","ta"],"actions":["reattempt","address_update","prepaid","rto"]},
+  "Plum": {"tone":"formal","languages":["en","hi","hinglish","ta"],"actions":["reattempt","address_update","prepaid","rto"]}
+}

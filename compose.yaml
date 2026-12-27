@@ -1,0 +1,9 @@
+services:
+  relay:
+    build: .
+    env_file: .env
+    ports: ["127.0.0.1:8082:8080"]
+    restart: unless-stopped
+    volumes: ["relay-state:/state"]
+volumes:
+  relay-state:

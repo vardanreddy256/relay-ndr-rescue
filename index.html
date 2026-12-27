@@ -1,0 +1,114 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relay · Delivery rescue</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#19273a;font:14px system-ui}header,nav,.row,form{display:flex;align-items:center;gap:12px}header{background:#12243b;color:white;padding:16px 4%}header b{font-size:22px;letter-spacing:-1px}header i{color:#65e4bf;font-style:normal}main{width:93%;max-width:1400px;margin:auto}nav{padding:18px 0}h2{margin:0;font-size:23px}small{font-size:12px;color:#617085}button,input,select{border:1px solid #d9dfe6;border-radius:9px;background:white;padding:11px;color:inherit;font:inherit;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#099576}header button,.primary{background:#00765e;color:white;border:none}.grow{flex:1}#metrics,.grid{display:grid;gap:14px;grid-template-columns:repeat(5,1fr)}article,section{background:white;border-radius:14px;border:1px solid #dae1ea;overflow:hidden}article{padding:15px 20px}article b{display:block;font-size:25px;margin-top:4px}.grid{margin:18px 0;grid-template-columns:29% 44% 1fr;height:max(490px,64vh)}section{display:flex;flex-direction:column}.pad,form{padding:14px;border-bottom:1px solid #edf0f3}.scroll{overflow:auto;flex:1}.item{width:100%;display:block;border:0;text-align:left;border-radius:0;border-bottom:1px solid #edf0f3;padding:17px}.item.active,.item:hover{background:#e7f7f3;box-shadow:inset 4px 0 #009679}.tag{float:right;background:#e2eaf5;padding:3px 8px;border-radius:12px;font-size:11px}.resolved{background:#baf0d9}.human{background:#ffe1b0}#chat{background:#e9f0eb;padding:18px}.bubble{max-width:84%;width:fit-content;padding:11px 14px;background:white;border-radius:2px 14px 14px;margin-bottom:12px;line-height:1.5;overflow-wrap:anywhere}.customer{background:#c4f6d8;margin-left:auto;border-radius:14px 2px 14px 14px}.event{margin:18px 16px;padding-left:12px;border-left:3px solid #12a083;overflow-wrap:anywhere}#error{color:#b63335}#list small,.bubble small{display:block;margin-top:6px}form{flex-wrap:wrap}#msg{width:100px}#mode{font-size:12px}
+@media(max-width:920px){.grid{grid-template-columns:1fr;height:auto}section{max-height:400px}section:nth-child(2){height:540px;max-height:540px}#metrics{grid-template-columns:repeat(2,1fr)}header,nav{flex-wrap:wrap}.row{flex-wrap:wrap}article{padding:10px}}
+button:disabled{opacity:.48;cursor:default}
+#pending{background:#e0f4ed;color:#095a46;padding:10px 14px}
+#pending:empty{display:none}
+.item:focus-visible{outline:2px solid #087957;outline-offset:-3px}
+</style>
+<header><b><i>↗</i> Relay</b><span class="grow">Delivery rescue</span><span id="mode">Shared demo · synthetic data only</span><button id="login">Ops access</button></header>
+<main><nav><h2 class="grow">Operations desk</h2><small>● Auto-refresh · 5s</small><button id="newcase">+ New demo</button></nav>
+<div id="error" role="alert"></div><div id="metrics"></div>
+<div class="grid"><section><div class="pad row"><input class="grow" id="search" placeholder="Search AWB or brand"><select id="filter"><option value="">All states</option><option>open</option><option>human</option><option>resolved</option><option>closed</option><option>opt_out</option></select></div><div class="scroll" id="list"></div></section>
+<section><div class="pad row"><b class="grow" id="title"></b><button id="take">Take over</button></div><div class="scroll" id="chat"></div>
+<div id="pending" role="status"></div><form><select id="role"><option value="customer">Customer</option><option value="reply">Desk</option></select><input class="grow" required maxlength="1500" id="msg" placeholder="Try ‘day after tomorrow morning’"><button id="send" class="primary">Send</button></form></section>
+<section><b class="pad">Shipment timeline</b><div class="scroll" id="timeline"></div></section></div>
+<small>Rescued counts confirmed changes, excluding returns. A payment link can still be pending. Delivery is not verified. Use fictional data only.</small></main>
+<script>
+const el=id=>document.getElementById(id)
+let token='', selected='', rows=[], seq=0
+function node(parent,tag,text,cls=''){
+ const n=document.createElement(tag);n.className=cls;n.textContent=text;parent.append(n);return n
+}
+async function api(path,text){
+ const r=await fetch(path,{method:text?'POST':'GET',headers:{'Content-Type':'application/json','X-Ops':token},body:text?JSON.stringify({text}):undefined})
+ if(!r.ok)throw Error('Request failed ('+r.status+'). Check access or case status.')
+ return r.json()
+}
+const sending=new Set()
+function controls(){
+ const busy=sending.has(selected)
+ const row=rows.find(r=>r.id===selected)
+ const ready=!!selected && selected===el('chat').dataset.id
+ const closed=!['open','human'].includes(row?.status)
+ el('pending').textContent=busy?'Sending… Waiting for the server. Please send only once.':''
+ el('send').textContent=busy?'Sending…':'Send'
+ el('send').disabled=el('msg').disabled=!ready||busy||closed
+ el('role').disabled=!ready||busy||closed
+ el('take').disabled=!ready||busy||row?.status!=='open'
+}
+function draw(){
+ const list=el('list');list.replaceChildren()
+ const filtered=rows.filter(s=>(s.brand+s.awb).toLowerCase().includes(el('search').value.toLowerCase())&&(!el('filter').value||s.status===el('filter').value))
+ if(!filtered.some(s=>s.id===selected))selected=filtered[0]?.id
+ for(const s of filtered){
+  const b=node(list,'button','','item '+(s.id===selected?'active':''))
+  node(b,'span',s.status,'tag '+s.status);node(b,'b',s.brand)
+  node(b,'small',s.awb+' · '+s.lang);node(b,'small',s.reason.toLowerCase().replaceAll('_',' '))
+  b.onclick=()=>{selected=s.id;el('role').value='customer';el('msg').value='';refresh()}
+ }
+ controls()
+ if(!filtered.length)node(list,'div','No matching shipments','pad')
+}
+async function refresh(){
+ const version=++seq
+ controls()
+ const data=await api('/cases');if(version!==seq)return
+ rows=data.rows;el('metrics').replaceChildren()
+ for(const [k,v] of Object.entries(data.metrics)){
+  let card=node(el('metrics'),'article','');node(card,'small',k);node(card,'b',v)
+ }
+ draw()
+ const s=selected?await api('/cases/'+selected):null;if(version!==seq)return
+ const chat=el('chat'), log=el('timeline')
+ const bottom=chat.scrollHeight-chat.scrollTop-chat.clientHeight<40||chat.dataset.id!==selected
+ if(chat.dataset.id!==selected)el('msg').value=''
+ chat.dataset.id=selected;chat.replaceChildren();log.replaceChildren()
+ el('title').textContent=s?s.brand+' · '+s.awb:'Select a case'
+ el('take').disabled=s?.status!=='open'
+ el('role').options[1].disabled=s?.status!=='human'
+ if(s?.status!=='human')el('role').value='customer'
+ const current=rows.find(r=>r.id===selected)
+ if(current && s)current.status=s.status
+ controls()
+ for(const e of s?.events||[]){
+  let time=new Date(1000*e.at).toLocaleTimeString()
+  if(e.role!=='system')node(node(chat,'div',e.text,'bubble '+e.role),'small',e.role+' · '+time)
+  node(node(log,'div',e.role==='system'?e.text:e.role+' message','event'),'small',' '+time)
+ }
+ if(bottom)chat.scrollTop=chat.scrollHeight
+}
+window.onunhandledrejection=e=>el('error').textContent=e.reason.message
+el('search').oninput=el('filter').onchange=()=>refresh()
+el('login').onclick=async()=>{
+ const key=prompt('Operations token. Leave blank for demo.')??''
+ const previous=token
+ token=key.trim()
+ try{await api('/cases')}catch(error){token=previous;throw error}
+ selected='';el('error').textContent=''
+ el('mode').textContent=token?'Sandbox · operations':'Shared demo · synthetic data only'
+ el('newcase').hidden=!!token;await refresh()
+}
+el('newcase').onclick=async()=>{selected=(await api('/demo','new')).id;el('filter').value=el('search').value='';await refresh()}
+el('take').onclick=async()=>{await api('/cases/'+selected+'/take','take');el('role').value='reply';await refresh()}
+document.querySelector('form').onsubmit=async e=>{
+ e.preventDefault()
+ const cid=selected, input=el('msg'), text=input.value.trim()
+ if(!cid||!text||sending.has(cid)||input.disabled||el('chat').dataset.id!==cid)return
+ sending.add(cid)
+ controls()
+ el('error').textContent=''
+ try{
+  await api('/cases/'+cid+'/'+el('role').value,text)
+  if(selected===cid){input.value=''; input.disabled=true}
+ }catch(err){
+  el('error').textContent='Delivery uncertain. Check the shipment timeline before retrying.'
+ }finally{
+  try{await refresh()}finally{sending.delete(cid);controls()}
+  if(selected===cid&&!input.disabled)input.focus()
+ }
+}
+refresh();setInterval(refresh,5000)
+</script></html>
