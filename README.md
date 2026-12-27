@@ -1,5 +1,93 @@
 # Relay | Dellivery NDR Rescue
 
+## Live deployment
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Open_Relay-success)](https://relay-ndr-rescue.duckdns.org)
+[![AWS](https://img.shields.io/badge/AWS-EC2-orange)](https://aws.amazon.com/ec2/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688)](https://fastapi.tiangolo.com/)
+[![Docker](https://img.shields.io/badge/Docker-Containerized-blue)](https://www.docker.com/)
+
+- [Live application](https://relay-ndr-rescue.duckdns.org)
+- [Health endpoint](https://relay-ndr-rescue.duckdns.org/health)
+- [OpenAPI specification](https://relay-ndr-rescue.duckdns.org/openapi.json)
+
+## Overview
+
+Relay is a multilingual delivery recovery platform designed to
+resolve Non-Delivery Reports (NDRs) through conversational
+automation and transport management system integration.
+
+The platform supports delivery rescheduling, address correction,
+prepaid payment links, return-to-origin requests, customer
+opt-outs and human escalation.
+
+## Try the live demo
+
+1. Open the live application.
+2. Select an open shipment or create a new demo.
+3. Send "Please deliver tomorrow morning".
+4. Review the proposed delivery date.
+5. Confirm with "Yes".
+6. Observe the updated shipment timeline and dashboard.
+
+The shared public demo uses synthetic data and simulated actions.
+Use fictional customer information only.
+
+## Deployment architecture
+
+```mermaid
+flowchart TD
+    A[Customer or Operations User] --> B[HTTPS]
+    B --> C[Caddy Reverse Proxy]
+    C --> D[Docker Container on AWS EC2]
+    D --> E[FastAPI Application]
+    E --> F[Multilingual Intent Engine]
+    E --> G[SQLite Persistent Storage]
+    E --> H[TMS Sandbox API]
+    E --> I[Operations Dashboard]
+```
+
+## Public evaluation API
+
+| Method | Endpoint |
+|---|---|
+| POST | `/api/eval/conversations` |
+| POST | `/api/eval/conversations/{id}/messages` |
+
+## Verified deployment results
+
+| Verification | Result |
+|---|---|
+| Automated unit and API tests | 8/8 passed |
+| Offline development sample replay | 300/300 passed |
+| Sandbox NDR synchronization | 2,000 shipments |
+| Public HTTPS deployment | Passed |
+| Public evaluation API availability | Passed |
+| Public sandbox booking test | Passed |
+| Confirmation before write-back | Passed |
+| Duplicate booking prevention | Passed |
+| HTTPS redirection | Passed |
+| Non-root container execution | Enabled |
+| Persistent Docker volume | Configured |
+
+The offline replay uses development examples and does not
+represent hidden evaluation performance.
+
+## Infrastructure
+
+- AWS EC2 in Mumbai
+- Ubuntu Linux
+- Docker Compose
+- Caddy reverse proxy
+- Let's Encrypt HTTPS
+- SQLite persistent storage
+- Container CPU and memory limits
+- Restricted container capabilities
+- Environment-based credential management
+
+---
+
+
 A sandbox delivery recovery desk with a simulated customer chat. Use fictional details only. The public demo is shared and anyone can read its messages. It has no real courier connection.
 
 ## Ubuntu and VS Code
