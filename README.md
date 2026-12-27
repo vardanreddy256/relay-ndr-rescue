@@ -111,7 +111,7 @@ Extract sample_conversations.jsonl from the original pilot pack into data/ or pa
 
 ## Connect a disposable sandbox
 
-The documented host did not respond from the build workspace. Verify response fields on your machine. Create a test tenant once in a private terminal. Do not paste the response into chat or Git.
+The TMS sandbox integration was successfully tested locally and through the deployed AWS application. Create a test tenant once in a private terminal. Do not paste the response into chat or Git.
 
 ~~~bash
 curl -fsS https://d2fx6o52qv8n2b.cloudfront.net/v1/sandbox/tenants -H 'Content-Type: application/json' -d '{"name":"relay-pilot"}'
@@ -141,7 +141,7 @@ Contacted counts created chats. Resolved counts confirmed actions including retu
 
 ## Deployment and review
 
-Create .env first, then run docker compose up -d --build and curl -fsS http://127.0.0.1:8082/health on a host with Docker Compose. Use an independent HTTPS hostname with a reverse proxy to 127.0.0.1:8082. Limit public traffic and body sizes, disable request-body logging, restrict docs if needed, and retain the volume. Do not overwrite another service. Docker and live hosting remain unverified. Test in an incognito browser and keep the service up through 31 January. Never publish the data directory, SQLite files, .env or tenant credentials. Inspect git status and staged changes before pushing a new public repository.
+Create .env first, then run docker compose up -d --build and curl -fsS http://127.0.0.1:8082/health on a host with Docker Compose. Use an independent HTTPS hostname with a reverse proxy to 127.0.0.1:8082. Limit public traffic and body sizes, disable request-body logging, restrict docs if needed, and retain the volume. Do not overwrite another service. Docker deployment and public HTTPS hosting were verified on AWS EC2. Test in an incognito browser and keep the service up through 31 January. Never publish the data directory, SQLite files, .env or tenant credentials. Inspect git status and staged changes before pushing a new public repository.
 
 AI usage log — ChatGPT/Codex drafted the implementation, tests and documentation using the supplied brief and sample cases. It ran offline replay, HTTP checks and automated tests. Review the code and record your own changes, deployment checks and AI use before making the authorship declaration.
 
@@ -167,7 +167,7 @@ The application was tested against the official Dellivery TMS sandbox.
 | Automated unit tests | 8/8 passed |
 | Offline sample replay | 300/300 passed |
 | Duplicate confirmation test | Passed |
-| Evaluation API integration | Passed locally with live sandbox |
+| Evaluation API integration | Passed locally and on AWS with live sandbox |
 
 The offline replay uses the supplied development examples.
 Hidden evaluation performance remains unknown.
